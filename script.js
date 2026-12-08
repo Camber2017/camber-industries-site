@@ -38,14 +38,21 @@
       return;
     }
 
+    var data = new FormData(form);
+    if (!form.subject.value.trim()) data.set('subject', 'Website message from ' + name);
+    data.set('replyto', email);
+
     btn.disabled = true;
     say('Sending...', true);
     fetch(endpoint, {
       method: 'POST',
       headers: { 'Accept': 'application/json' },
-      body: new FormData(form)
+      body: data
     }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || j.success === false) throw new Error(j.message || ('HTTP ' + r.status));
+      });
+    }).then(function () {
       form.reset();
       say('Success! Message received.', true);
     }).catch(function () {

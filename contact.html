@@ -40,8 +40,9 @@
 </section>
 
 <section class="contact-body">
-  <!-- FORM_ENDPOINT: set data-endpoint to the form service URL before launch -->
-  <form class="cform" id="contactForm" data-endpoint="" novalidate>
+  <form class="cform" id="contactForm" data-endpoint="https://api.web3forms.com/submit" novalidate>
+    <input type="hidden" name="access_key" value="3d664499-27b6-4e68-b146-e6ede075f321">
+    <input type="hidden" name="from_name" value="Camber Industries website">
     <div class="left">
       <label class="sr" hidden for="f-name">Name</label>
       <input id="f-name" name="name" type="text" placeholder="NAME: *" required autocomplete="name">
@@ -52,7 +53,7 @@
     </div>
     <label class="sr" hidden for="f-message">Message</label>
     <textarea id="f-message" name="message" placeholder="MESSAGE:"></textarea>
-    <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="actions">
       <p class="form-msg" role="status" aria-live="polite"></p>
       <button type="submit">SEND</button>

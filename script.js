@@ -1,0 +1,55 @@
+// Mobile menu
+(function () {
+  var btn = document.querySelector('.menu-btn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var open = document.body.classList.toggle('nav-open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  document.querySelectorAll('.nav a').forEach(function (a) {
+    a.addEventListener('click', function () { document.body.classList.remove('nav-open'); });
+  });
+})();
+
+// Contact form
+(function () {
+  var form = document.getElementById('contactForm');
+  if (!form) return;
+  var msg = form.querySelector('.form-msg');
+  var btn = form.querySelector('button');
+
+  function say(text, ok) {
+    msg.textContent = text;
+    msg.style.color = ok ? '#0b3d1f' : '#8a1c1c';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = form.name.value.trim();
+    var email = form.email.value.trim();
+    if (!name || !email) { say('Please fill in your name and email.', false); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Please enter a valid email address.', false); return; }
+
+    var endpoint = form.getAttribute('data-endpoint');
+    if (!endpoint) {
+      // Preview build: the form is not connected to an inbox yet.
+      say('Preview only - this form will be connected before the site goes live.', true);
+      return;
+    }
+
+    btn.disabled = true;
+    say('Sending...', true);
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new FormData(form)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      form.reset();
+      say('Success! Message received.', true);
+    }).catch(function () {
+      say('Sorry, something went wrong. Please call us instead.', false);
+    }).then(function () { btn.disabled = false; });
+  });
+})();

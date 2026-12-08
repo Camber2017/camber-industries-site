@@ -18,10 +18,16 @@
   if (!form) return;
   var msg = form.querySelector('.form-msg');
   var btn = form.querySelector('button');
+  // Where the form service sends the visitor back after a normal (non-JS) submit.
+  if (form.redirect) form.redirect.value = location.origin + location.pathname + '?sent=1';
 
   function say(text, ok) {
     msg.textContent = text;
     msg.style.color = ok ? '#0b3d1f' : '#8a1c1c';
+  }
+
+  if (/[?&]sent=1/.test(location.search)) {
+    msg.textContent = 'Success! Message received.'; msg.style.color = '#0b3d1f';
   }
 
   form.addEventListener('submit', function (e) {
@@ -55,7 +61,14 @@
     }).then(function () {
       form.reset();
       say('Success! Message received.', true);
-    }).catch(function () {
+    }).catch(function (err) {
+      if (err instanceof TypeError) {
+        // Network/security-check failure: fall back to a normal form submit,
+        // which lets the visitor's browser pass any check and still deliver.
+        if (!form.subject.value.trim()) form.subject.value = 'Website message from ' + name;
+        HTMLFormElement.prototype.submit.call(form);
+        return;
+      }
       say('Sorry, something went wrong. Please call us instead.', false);
     }).then(function () { btn.disabled = false; });
   });
